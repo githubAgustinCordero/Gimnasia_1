@@ -1,0 +1,28 @@
+# Habilitar módulos necesarios
+RewriteEngine On
+
+# Proxy PHP para API del backend Node.js - redirigir todo /api/ al proxy
+RewriteCond %{REQUEST_URI} ^/Gimnasia/api/(.*)$ [NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/(.*)$ api/proxy.php [L,QSA]
+
+# Headers CORS
+Header always set Access-Control-Allow-Origin "*"
+Header always set Access-Control-Allow-Methods "GET, POST, OPTIONS, PUT, DELETE"
+Header always set Access-Control-Allow-Headers "Content-Type, Authorization"
+
+# Permitir acceso a archivos JSON y PHP
+<Files "*.json">
+    Header set Content-Type "application/json"
+</Files>
+
+<Files "proxy.php">
+    Allow from all
+</Files>
+
+# Cache control
+<FilesMatch "\.(json)$">
+    ExpiresActive On
+    ExpiresDefault "access plus 1 minute"
+</FilesMatch>

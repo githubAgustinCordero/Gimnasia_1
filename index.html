@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gimnasia App - Frontend & Backend Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .status.connected {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            background: #f9f9f9;
+        }
+
+        .section h2 {
+            color: #555;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .response {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+        }
+
+        .user-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            background: white;
+        }
+
+        select:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .user-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .logout-btn {
+            background: #dc3545 !important;
+        }
+
+        .logout-btn:hover {
+            background: #c82333 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏋️‍♂️ Gimnasia App - Sistema Personal</h1>
+        
+        <div id="status" class="status">
+            Verificando conexión con el servidor...
+        </div>
+
+        <!-- Sección de Login/Registro (mostrar cuando no esté autenticado) -->
+        <div id="authSection" class="section" style="display: none;">
+            <div class="grid">
+                <!-- Login -->
+                <div class="section">
+                    <h2>🔐 Iniciar Sesión</h2>
+                    <div class="form-group">
+                        <label for="loginEmail">Email:</label>
+                        <input type="email" id="loginEmail" placeholder="tu@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Contraseña:</label>
+                        <input type="password" id="loginPassword" placeholder="Tu contraseña">
+                    </div>
+                    <button onclick="login()">Iniciar Sesión</button>
+                    <div id="loginResponse" class="response"></div>
+                </div>
+
+                <!-- Registro -->
+                <div class="section">
+                    <h2>� Crear Cuenta</h2>
+                    <div class="form-group">
+                        <label for="registerName">Nombre:</label>
+                        <input type="text" id="registerName" placeholder="Tu nombre completo">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email:</label>
+                        <input type="email" id="registerEmail" placeholder="tu@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Contraseña:</label>
+                        <input type="password" id="registerPassword" placeholder="Mínimo 6 caracteres">
+                    </div>
+                    <button onclick="register()">Crear Cuenta</button>
+                    <div id="registerResponse" class="response"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección Principal (mostrar cuando esté autenticado) -->
+        <div id="mainSection" style="display: none;">
+            
+            <!-- Header del usuario -->
+            <div class="section">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h2>� Bienvenido, <span id="userName">Usuario</span></h2>
+                        <p>Email: <span id="userEmail">email@example.com</span></p>
+                    </div>
+                    <button onclick="logout()" style="background: #dc3545;">Cerrar Sesión</button>
+                </div>
+            </div>
+
+            <div class="grid">
+                <!-- Mis Entrenamientos -->
+                <div class="section">
+                    <h2>💪 Mis Entrenamientos</h2>
+                    <button onclick="getMyWorkouts()">Cargar Entrenamientos</button>
+                    <div id="workoutsResponse" class="response"></div>
+                </div>
+
+                <!-- Mi Perfil -->
+                <div class="section">
+                    <h2>👤 Mi Perfil</h2>
+                    <button onclick="getProfile()">Ver Perfil</button>
+                    <div id="profileResponse" class="response"></div>
+                </div>
+            </div>
+
+            <!-- Agregar Entrenamiento -->
+            <div class="section">
+                <h2>➕ Agregar Entrenamiento</h2>
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="exerciseName">Ejercicio:</label>
+                        <select id="exerciseName">
+                            <option value="">Selecciona un ejercicio</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sets">Series:</label>
+                        <input type="number" id="sets" placeholder="3" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="reps">Repeticiones:</label>
+                        <input type="number" id="reps" placeholder="10" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="weight">Peso (kg):</label>
+                        <input type="number" id="weight" placeholder="0" min="0" step="0.5">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="notes">Notas:</label>
+                    <input type="text" id="notes" placeholder="Comentarios opcionales">
+                </div>
+                <button onclick="addWorkout()">Agregar Entrenamiento</button>
+                <div id="addWorkoutResponse" class="response"></div>
+            </div>
+
+            <!-- Estadísticas Generales -->
+            <div class="section">
+                <h2>📊 Estadísticas del Gimnasio</h2>
+                <button onclick="getStats()">Ver Estadísticas</button>
+                <div id="statsResponse" class="response"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // URLs de API a probar en orden de preferencia
+        const API_URLS = [
+            window.location.origin + '/Gimnasia',       // Proxy/fallback (preferido para HTTPS)
+            `https://${window.location.hostname}:3002`, // HTTPS Node.js
+            // Omitir HTTP en producción para evitar Mixed Content
+            ...(window.location.protocol === 'http:' ? [`http://${window.location.hostname}:3001`] : [])
+        ];
+
+        let workingApiUrl = null;
+        let authToken = null;
+        let currentUser = null;
+
+        // Función para encontrar la URL de API que funciona
+        async function findWorkingApi() {
+            if (workingApiUrl) return workingApiUrl;
+
+            console.log(`🔍 Probando ${API_URLS.length} URLs de API...`);
+            
+            for (let i = 0; i < API_URLS.length; i++) {
+                const url = API_URLS[i];
+                try {
+                    const response = await fetch(`${url}/api/health`, {
+                        method: 'GET',
+                        mode: 'cors'
+                    });
+                    
+                    if (response.ok) {
+                        workingApiUrl = url;
+                        console.log(`✅ API funcionando en: ${url}`);
+                        return url;
+                    }
+                } catch (error) {
+                    console.log(`❌ Error en ${url}:`, error.message);
+                }
+            }
+            
+            throw new Error(`No se pudo conectar a ninguna API`);
+        }
+
+        // Función para realizar peticiones HTTP
+        async function apiRequest(endpoint, options = {}) {
+            try {
+                const apiUrl = await findWorkingApi();
+                
+                const headers = {
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                };
+
+                // Agregar token de autenticación si existe
+                if (authToken) {
+                    headers['Authorization'] = `Bearer ${authToken}`;
+                }
+                
+                const response = await fetch(`${apiUrl}/api${endpoint}`, {
+                    headers,
+                    mode: 'cors',
+                    ...options
+                });
+
+                let data;
+                try {
+                    data = await response.json();
+                } catch (e) {
+                    data = { message: 'Respuesta sin contenido JSON' };
+                }
+                
+                return {
+                    success: response.ok,
+                    status: response.status,
+                    data: data
+                };
+            } catch (error) {
+                return {
+                    success: false,
+                    error: error.message
+                };
+            }
+        }
+
+        // ===== FUNCIONES DE AUTENTICACIÓN =====
+
+        async function register() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const responseDiv = document.getElementById('registerResponse');
+
+            if (!name || !email || !password) {
+                responseDiv.innerHTML = '❌ Todos los campos son obligatorios';
+                return;
+            }
+
+            if (password.length < 6) {
+                responseDiv.innerHTML = '❌ La contraseña debe tener al menos 6 caracteres';
+                return;
+            }
+
+            responseDiv.innerHTML = '<div class="loading">Registrando usuario...</div>';
+
+            const result = await apiRequest('/register', {
+                method: 'POST',
+                body: JSON.stringify({ name, email, password })
+            });
+
+            if (result.success) {
+                responseDiv.innerHTML = `✅ ${result.data.message}`;
+                // Limpiar formulario
+                document.getElementById('registerName').value = '';
+                document.getElementById('registerEmail').value = '';
+                document.getElementById('registerPassword').value = '';
+                
+                // Mostrar mensaje para hacer login
+                setTimeout(() => {
+                    responseDiv.innerHTML += '<br>👉 Ahora puedes iniciar sesión';
+                }, 1000);
+            } else {
+                responseDiv.innerHTML = `❌ ${result.data?.error || result.error}`;
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const responseDiv = document.getElementById('loginResponse');
+
+            if (!email || !password) {
+                responseDiv.innerHTML = '❌ Email y contraseña son obligatorios';
+                return;
+            }
+
+            responseDiv.innerHTML = '<div class="loading">Iniciando sesión...</div>';
+
+            const result = await apiRequest('/login', {
+                method: 'POST',
+                body: JSON.stringify({ email, password })
+            });
+
+            if (result.success) {
+                authToken = result.data.token;
+                currentUser = result.data.user;
+                
+                // Guardar en localStorage
+                localStorage.setItem('authToken', authToken);
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                responseDiv.innerHTML = `✅ ${result.data.message}`;
+                
+                // Mostrar sección principal
+                showMainSection();
+            } else {
+                responseDiv.innerHTML = `❌ ${result.data?.error || result.error}`;
+            }
+        }
+
+        async function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            
+            showAuthSection();
+            updateStatus('connected', 'Desconectado - Inicia sesión');
+        }
+
+        // ===== FUNCIONES DE LA APLICACIÓN =====
+
+        async function getProfile() {
+            const responseDiv = document.getElementById('profileResponse');
+            responseDiv.innerHTML = '<div class="loading">Cargando perfil...</div>';
+
+            const result = await apiRequest('/profile');
+            
+            if (result.success) {
+                const profile = result.data;
+                responseDiv.innerHTML = `
+                    <h3>👤 Mi Perfil</h3>
+                    <div class="user-card">
+                        <strong>Nombre:</strong> ${profile.name}<br>
+                        <strong>Email:</strong> ${profile.email}<br>
+                        <strong>Miembro desde:</strong> ${new Date(profile.createdAt).toLocaleDateString()}<br>
+                        <strong>Total entrenamientos:</strong> ${profile.stats.totalWorkouts || 0}
+                    </div>
+                `;
+            } else {
+                responseDiv.innerHTML = `❌ ${result.data?.error || result.error}`;
+            }
+        }
+
+        async function getMyWorkouts() {
+            const responseDiv = document.getElementById('workoutsResponse');
+            responseDiv.innerHTML = '<div class="loading">Cargando entrenamientos...</div>';
+
+            const result = await apiRequest('/my-workouts');
+            
+            if (result.success) {
+                const workouts = result.data;
+                
+                if (workouts.length === 0) {
+                    responseDiv.innerHTML = '<p>No tienes entrenamientos registrados aún. ¡Agrega tu primer entrenamiento!</p>';
+                    return;
+                }
+
+                let html = '<h3>💪 Mis Entrenamientos</h3>';
+                workouts.forEach(workout => {
+                    html += `
+                        <div class="user-card">
+                            <strong>${workout.exercise}</strong><br>
+                            � ${new Date(workout.date).toLocaleDateString()}<br>
+                            🔢 ${workout.sets} series × ${workout.reps} reps<br>
+                            ${workout.weight > 0 ? `⚖️ ${workout.weight} kg<br>` : ''}
+                            ${workout.notes ? `📝 ${workout.notes}` : ''}
+                        </div>
+                    `;
+                });
+                responseDiv.innerHTML = html;
+            } else {
+                responseDiv.innerHTML = `❌ ${result.data?.error || result.error}`;
+            }
+        }
+
+        async function addWorkout() {
+            const exercise = document.getElementById('exerciseName').value;
+            const sets = document.getElementById('sets').value;
+            const reps = document.getElementById('reps').value;
+            const weight = document.getElementById('weight').value;
+            const notes = document.getElementById('notes').value;
+            const responseDiv = document.getElementById('addWorkoutResponse');
+
+            if (!exercise) {
+                responseDiv.innerHTML = '❌ Debes seleccionar un ejercicio';
+                return;
+            }
+
+            responseDiv.innerHTML = '<div class="loading">Agregando entrenamiento...</div>';
+
+            const result = await apiRequest('/my-workouts', {
+                method: 'POST',
+                body: JSON.stringify({
+                    exercise,
+                    sets: parseInt(sets) || 1,
+                    reps: parseInt(reps) || 1,
+                    weight: parseFloat(weight) || 0,
+                    notes
+                })
+            });
+
+            if (result.success) {
+                responseDiv.innerHTML = `✅ ${result.data.message}`;
+                
+                // Limpiar formulario
+                document.getElementById('exerciseName').value = '';
+                document.getElementById('sets').value = '';
+                document.getElementById('reps').value = '';
+                document.getElementById('weight').value = '';
+                document.getElementById('notes').value = '';
+                
+                // Recargar entrenamientos
+                getMyWorkouts();
+            } else {
+                responseDiv.innerHTML = `❌ ${result.data?.error || result.error}`;
+            }
+        }
+
+        async function getStats() {
+            const responseDiv = document.getElementById('statsResponse');
+            responseDiv.innerHTML = '<div class="loading">Cargando estadísticas...</div>';
+
+            const result = await apiRequest('/stats');
+            
+            if (result.success) {
+                const stats = result.data;
+                responseDiv.innerHTML = `
+                    <h3>📊 Estadísticas del Gimnasio</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-number">${stats.totalUsers}</span>
+                            Usuarios Registrados
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">${stats.totalWorkouts}</span>
+                            Total Entrenamientos
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">${stats.activeToday}</span>
+                            Activos Hoy
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">${stats.popularExercise}</span>
+                            Ejercicio Popular
+                        </div>
+                    </div>
+                `;
+            } else {
+                responseDiv.innerHTML = `❌ Error al cargar estadísticas`;
+            }
+        }
+
+        // ===== FUNCIONES DE UI =====
+
+        function showAuthSection() {
+            document.getElementById('authSection').style.display = 'block';
+            document.getElementById('mainSection').style.display = 'none';
+        }
+
+        function showMainSection() {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('mainSection').style.display = 'block';
+            
+            // Actualizar información del usuario
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userEmail').textContent = currentUser.email;
+            
+            // Cargar ejercicios disponibles
+            loadExercises();
+            
+            // Cargar datos iniciales
+            getProfile();
+            getMyWorkouts();
+        }
+
+        async function loadExercises() {
+            const result = await apiRequest('/exercises');
+            
+            if (result.success) {
+                const select = document.getElementById('exerciseName');
+                select.innerHTML = '<option value="">Selecciona un ejercicio</option>';
+                
+                result.data.forEach(exercise => {
+                    const option = document.createElement('option');
+                    option.value = exercise.name;
+                    option.textContent = `${exercise.name} (${exercise.category}) - ${exercise.difficulty}`;
+                    select.appendChild(option);
+                });
+            }
+        }
+
+        function updateStatus(type, message) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+        }
+
+        async function checkConnection() {
+            try {
+                const result = await apiRequest('/health');
+                
+                if (result.success) {
+                    updateStatus('connected', `Conectado al servidor - ${result.data.users} usuarios registrados`);
+                    return true;
+                } else {
+                    updateStatus('error', 'Error de conexión');
+                    return false;
+                }
+            } catch (error) {
+                updateStatus('error', 'Error de conexión');
+                return false;
+            }
+        }
+
+        // ===== INICIALIZACIÓN =====
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            console.log('🚀 Iniciando Gimnasia App...');
+            
+            // Verificar conexión
+            const connected = await checkConnection();
+            
+            if (!connected) {
+                console.error('No se pudo establecer conexión con el servidor');
+                return;
+            }
+
+            // Verificar si hay token guardado
+            const savedToken = localStorage.getItem('authToken');
+            const savedUser = localStorage.getItem('currentUser');
+            
+            if (savedToken && savedUser) {
+                authToken = savedToken;
+                currentUser = JSON.parse(savedUser);
+                
+                // Verificar si el token es válido
+                const tokenValid = await apiRequest('/verify-token');
+                
+                if (tokenValid.success) {
+                    console.log('✅ Sesión restaurada');
+                    showMainSection();
+                } else {
+                    console.log('❌ Token expirado');
+                    logout();
+                }
+            } else {
+                showAuthSection();
+            }
+        });
+    </script>
+</body>
+</html>

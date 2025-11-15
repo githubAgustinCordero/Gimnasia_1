@@ -1,0 +1,12 @@
+{
+  "exercises": [
+    { "id": 1, "name": "Flexiones", "category": "Pecho" },
+    { "id": 2, "name": "Sentadillas", "category": "Piernas" },
+    { "id": 3, "name": "Dominadas", "category": "Espalda" }
+  ],
+  "stats": {
+    "totalUsers": 150,
+    "activeWorkouts": 25,
+    "completedToday": 8
+  }
+}

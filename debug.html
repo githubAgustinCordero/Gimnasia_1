@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test JavaScript - Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; }
+        .log { background: #f5f5f5; padding: 10px; margin: 10px 0; border-radius: 5px; font-family: monospace; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        .success { background: #d4edda; border-left: 4px solid #28a745; }
+        .error { background: #f8d7da; border-left: 4px solid #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 JavaScript Debug Test</h1>
+        
+        <button onclick="testVariables()">Test Variables</button>
+        <button onclick="testAPIConnection()">Test API Connection</button>
+        <button onclick="clearLogs()">Clear Logs</button>
+        
+        <div id="logs"></div>
+    </div>
+
+    <script>
+        // URLs de API a probar en orden de preferencia
+        const API_URLS = [
+            `https://${window.location.hostname}:3002`,  // HTTPS Node.js
+            `http://${window.location.hostname}:3001`,   // HTTP Node.js (solo para desarrollo)
+            window.location.origin + '/Gimnasia'        // Proxy/fallback
+        ];
+
+        let workingApiUrl = null;
+
+        function log(message, type = 'info') {
+            const logsDiv = document.getElementById('logs');
+            const logDiv = document.createElement('div');
+            logDiv.className = `log ${type}`;
+            logDiv.innerHTML = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logsDiv.appendChild(logDiv);
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('logs').innerHTML = '';
+        }
+
+        function testVariables() {
+            log('🔍 Testing Variables...');
+            log(`window.location.hostname: ${window.location.hostname}`);
+            log(`window.location.origin: ${window.location.origin}`);
+            log(`API_URLS length: ${API_URLS.length}`);
+            
+            API_URLS.forEach((url, index) => {
+                log(`API_URLS[${index}]: ${url}`);
+            });
+            
+            log('✅ Variables test completed', 'success');
+        }
+
+        // Función para encontrar la URL de API que funciona
+        async function findWorkingApi() {
+            if (workingApiUrl) return workingApiUrl;
+
+            for (const url of API_URLS) {
+                try {
+                    log(`🔍 Probando: ${url}/api/health`);
+                    const response = await fetch(`${url}/api/health`, {
+                        method: 'GET',
+                        mode: 'cors'
+                    });
+                    
+                    if (response.ok) {
+                        workingApiUrl = url;
+                        log(`✅ API funcionando en: ${url}`, 'success');
+                        return url;
+                    } else {
+                        log(`❌ Error HTTP ${response.status} en: ${url}`, 'error');
+                    }
+                } catch (error) {
+                    log(`❌ Error en ${url}: ${error.message}`, 'error');
+                }
+            }
+            
+            throw new Error('No se pudo conectar a ninguna API');
+        }
+
+        async function testAPIConnection() {
+            log('🚀 Testing API Connection...');
+            try {
+                const apiUrl = await findWorkingApi();
+                log(`🎉 Conexión exitosa con: ${apiUrl}`, 'success');
+            } catch (error) {
+                log(`💥 Error de conexión: ${error.message}`, 'error');
+            }
+        }
+
+        // Test inicial
+        window.addEventListener('DOMContentLoaded', () => {
+            log('📋 Page loaded, starting tests...');
+            testVariables();
+        });
+    </script>
+</body>
+</html>

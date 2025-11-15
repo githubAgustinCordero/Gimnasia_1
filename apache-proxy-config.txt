@@ -1,0 +1,17 @@
+# Configuración Apache para proxy reverso
+# Agregar al archivo de configuración de tu sitio
+
+<Location "/Gimnasia/api/">
+    ProxyPass http://localhost:3001/api/
+    ProxyPassReverse http://localhost:3001/api/
+    ProxyPreserveHost On
+    
+    # Headers para CORS
+    Header always set Access-Control-Allow-Origin "*"
+    Header always set Access-Control-Allow-Methods "GET, POST, OPTIONS"
+    Header always set Access-Control-Allow-Headers "Content-Type"
+</Location>
+
+# Si usas .htaccess, agrega esto:
+# RewriteEngine On
+# RewriteRule ^api/(.*)$ http://localhost:3001/api/$1 [P,L]

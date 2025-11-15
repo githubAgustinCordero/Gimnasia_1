@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gimnasia App - Test Simple</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        h1 { text-align: center; color: #333; margin-bottom: 30px; }
+        .debug { background: #f0f0f0; padding: 10px; border-radius: 5px; margin-bottom: 20px; font-family: monospace; }
+        button { background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        button:hover { background: #5a6fd8; }
+        .result { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 15px; margin: 10px 0; white-space: pre-wrap; }
+        .success { border-left: 4px solid #28a745; }
+        .error { border-left: 4px solid #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏋️‍♂️ Gimnasia App - Test Simple</h1>
+        
+        <div class="debug">
+            <strong>Debug Info:</strong><br>
+            <span id="debugInfo">Cargando...</span>
+        </div>
+
+        <button onclick="testAPI()">🔍 Test API Completo</button>
+        <button onclick="testHealth()">❤️ Test Health</button>
+        <button onclick="testUsers()">👥 Test Users</button>
+        <button onclick="testData()">📊 Test Data</button>
+        
+        <div id="results"></div>
+    </div>
+
+    <script>
+        // Detectar la ruta base automáticamente
+        const currentPath = window.location.pathname;
+        const basePath = currentPath.includes('Gimnasia') ? 
+            window.location.origin + '/Gimnasia' : 
+            window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '');
+
+        // Mostrar info de debug
+        document.getElementById('debugInfo').innerHTML = `
+URL Actual: ${window.location.href}
+Base Path: ${basePath}
+API Path: ${basePath}/api/
+        `;
+
+        function addResult(title, content, isSuccess = true) {
+            const resultsDiv = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `result ${isSuccess ? 'success' : 'error'}`;
+            resultDiv.innerHTML = `<strong>${title}</strong>\n${content}`;
+            resultsDiv.appendChild(resultDiv);
+            resultsDiv.scrollTop = resultsDiv.scrollHeight;
+        }
+
+        async function testEndpoint(name, endpoint) {
+            try {
+                const url = `${basePath}/api/${endpoint}`;
+                addResult(`Testing ${name}`, `Intentando: ${url}`);
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                addResult(`✅ ${name} Success`, JSON.stringify(data, null, 2));
+                return true;
+            } catch (error) {
+                addResult(`❌ ${name} Error`, error.message, false);
+                return false;
+            }
+        }
+
+        async function testHealth() {
+            await testEndpoint('Health Check', 'health.json');
+        }
+
+        async function testUsers() {
+            await testEndpoint('Users List', 'users.json');
+        }
+
+        async function testData() {
+            await testEndpoint('Gym Data', 'data.json');
+        }
+
+        async function testAPI() {
+            addResult('🚀 Iniciando Test Completo', 'Probando todos los endpoints...');
+            
+            const results = await Promise.all([
+                testEndpoint('Health', 'health.json'),
+                testEndpoint('Users', 'users.json'),
+                testEndpoint('Data', 'data.json')
+            ]);
+            
+            const successCount = results.filter(r => r).length;
+            addResult('📋 Resumen Final', `${successCount}/3 endpoints funcionando correctamente`);
+        }
+
+        // Test inicial
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(testHealth, 1000);
+        });
+    </script>
+</body>
+</html>

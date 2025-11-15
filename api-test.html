@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test API - Gimnasia</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        button { background: #007bff; color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        .result { background: #f8f9fa; padding: 10px; border-radius: 3px; margin: 10px 0; white-space: pre-wrap; font-family: monospace; }
+        .success { border-left: 4px solid #28a745; }
+        .error { border-left: 4px solid #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test API Gimnasia</h1>
+        
+        <div class="test-section">
+            <h3>1. Test Conexión</h3>
+            <button onclick="testHealth()">Health Check</button>
+            <div id="healthResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2. Test Registro</h3>
+            <button onclick="testRegister()">Registrar Usuario Test</button>
+            <div id="registerResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3. Test Login</h3>
+            <button onclick="testLogin()">Login Usuario Test</button>
+            <div id="loginResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4. Test API Protegida</h3>
+            <button onclick="testProfile()">Ver Perfil (requiere token)</button>
+            <button onclick="testAddWorkout()">Agregar Entrenamiento</button>
+            <div id="protectedResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>5. Test APIs Públicas</h3>
+            <button onclick="testExercises()">Ver Ejercicios</button>
+            <button onclick="testStats()">Ver Estadísticas</button>
+            <div id="publicResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://agubot.ddns.net/Gimnasia/api';
+        let testToken = null;
+
+        async function apiCall(endpoint, options = {}) {
+            try {
+                const headers = { 'Content-Type': 'application/json' };
+                if (testToken) {
+                    headers['Authorization'] = `Bearer ${testToken}`;
+                }
+
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    headers,
+                    ...options
+                });
+
+                const data = await response.json();
+                return { success: response.ok, status: response.status, data };
+            } catch (error) {
+                return { success: false, error: error.message };
+            }
+        }
+
+        function showResult(elementId, title, result, isSuccess = null) {
+            const element = document.getElementById(elementId);
+            const success = isSuccess !== null ? isSuccess : result.success;
+            element.className = `result ${success ? 'success' : 'error'}`;
+            element.textContent = `${title}\n${JSON.stringify(result, null, 2)}`;
+        }
+
+        async function testHealth() {
+            const result = await apiCall('/health');
+            showResult('healthResult', '✅ Health Check:', result);
+        }
+
+        async function testRegister() {
+            const randomEmail = `test${Date.now()}@gimnasia.com`;
+            const result = await apiCall('/register', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: 'Usuario Test API',
+                    email: randomEmail,
+                    password: 'test123456'
+                })
+            });
+            showResult('registerResult', '📝 Registro:', result);
+            
+            // Guardar email para login
+            window.testEmail = randomEmail;
+        }
+
+        async function testLogin() {
+            if (!window.testEmail) {
+                showResult('loginResult', '❌ Error:', { error: 'Primero registra un usuario' }, false);
+                return;
+            }
+
+            const result = await apiCall('/login', {
+                method: 'POST',
+                body: JSON.stringify({
+                    email: window.testEmail,
+                    password: 'test123456'
+                })
+            });
+            
+            if (result.success) {
+                testToken = result.data.token;
+            }
+            
+            showResult('loginResult', '🔐 Login:', result);
+        }
+
+        async function testProfile() {
+            const result = await apiCall('/profile');
+            showResult('protectedResult', '👤 Perfil:', result);
+        }
+
+        async function testAddWorkout() {
+            const result = await apiCall('/my-workouts', {
+                method: 'POST',
+                body: JSON.stringify({
+                    exercise: 'Flexiones',
+                    sets: 3,
+                    reps: 15,
+                    weight: 0,
+                    notes: 'Test desde API'
+                })
+            });
+            showResult('protectedResult', '💪 Agregar Entrenamiento:', result);
+        }
+
+        async function testExercises() {
+            const result = await apiCall('/exercises');
+            showResult('publicResult', '🏋️ Ejercicios:', result);
+        }
+
+        async function testStats() {
+            const result = await apiCall('/stats');
+            showResult('publicResult', '📊 Estadísticas:', result);
+        }
+
+        // Auto-test inicial
+        window.addEventListener('DOMContentLoaded', () => {
+            testHealth();
+        });
+    </script>
+</body>
+</html>
